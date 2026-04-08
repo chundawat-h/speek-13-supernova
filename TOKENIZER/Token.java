@@ -24,4 +24,12 @@ public class Token {
     public int getLine() {
         return line;
     }
+
+   
+    // Helper method to make printing your token list readable during debugging
+    @Override
+    public String toString() {
+        return String.format("[%s: '%s' (Line %d)]", type, value, line);
+    }
 }
+
