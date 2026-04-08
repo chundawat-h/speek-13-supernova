@@ -38,6 +38,8 @@ public class Tokenizer {
             switch (c) {
   
                 case ' ':
+				case '\r':
+                    break;
                 //  Track tab space for indentation
                 case '\t':
                     tokens.add(new Token(TokenType.TAB, "\\t", line));
