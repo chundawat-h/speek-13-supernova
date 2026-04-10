@@ -1,0 +1,9 @@
+say "START"
+let x be 10
+let y be 20
+if y is greater than 10 then
+    say "File reading works"
+    let z be x + y * 10
+    repeat 3 times
+        say z
+say "ENDS"
