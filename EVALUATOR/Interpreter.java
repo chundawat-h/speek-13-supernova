@@ -3,6 +3,7 @@ package EVALUATOR;
 import java.util.List;
 import TOKENIZER.*;
 import PARSER.*;
+import PARSER.INSTRUCTION.*;
 
 public class Interpreter {
 
