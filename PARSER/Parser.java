@@ -21,10 +21,10 @@ public class Parser {
 
         // Keep parsing instructions until we hit the end of the file
         while (!isAtEnd()) {
-            // Ignore newlines between instructions
-            if (match(TokenType.NEWLINE)) continue;
+            // Ignore newlines and stray tabs between instructions
+            if (match(TokenType.NEWLINE) || match(TokenType.TAB)) continue;
 
-            instructions.add(parseInstruction());
+            instructions.add(parseInstruction(0));
         }
 
         return instructions; // Return the completed list[cite: 212].
@@ -33,17 +33,17 @@ public class Parser {
     // --- PARSING RULES (THE GRAMMAR) ---
 
     // --- Update parseInstruction to recognize 'repeat' ---
-    private Instruction parseInstruction() {
+    private Instruction parseInstruction(int currentIndent) {
         if (match(TokenType.LET)) return parseAssign();
         if (match(TokenType.SAY)) return parsePrint();
-        if (match(TokenType.IF))  return parseIf();
-        if (match(TokenType.REPEAT)) return parseRepeat(); // ADDED: Check for 'repeat' loops
+        if (match(TokenType.IF))  return parseIf(currentIndent);
+        if (match(TokenType.REPEAT)) return parseRepeat(currentIndent); // ADDED: Check for 'repeat' loops
 
         throw new RuntimeException("Expected an instruction at line " + peek().getLine());
     }
 
     // --- ADDED: Logic to parse loop blocks ---
-    private Instruction parseRepeat() {
+    private Instruction parseRepeat(int currentIndent) {
         // 1. We matched 'repeat', so grab the number of times
         Expression count = parseExpression();
 
@@ -51,7 +51,7 @@ public class Parser {
         consume(TokenType.TIMES, "Expected 'times' after repeat count");
 
         // 3. Parse the indented body using our new helper!
-        List<Instruction> body = parseBlock();
+        List<Instruction> body = parseBlock(currentIndent + 1);
 
         return new RepeatInstruction(count, body);
     }
@@ -77,8 +77,6 @@ public class Parser {
         return new PrintInstruction(value);
     }
 
-    // For now, this just handles single numbers or variables.
-    // We will expand this to handle math (+, *) later[cite: 215, 222].
     // --- EXPRESSION PARSING (ORDER OF OPERATIONS) ---
 
     // 1. Start here: handles + and - [cite: 220]
@@ -152,15 +150,16 @@ public class Parser {
     }
 
     // --- ADDED: Block Parsing Logic ---
-    private List<Instruction> parseBlock() {
+    private List<Instruction> parseBlock(int currentIndent) {
         List<Instruction> body = new ArrayList<>();
 
         // Skip the newline immediately after 'then' or 'times'
         while (match(TokenType.NEWLINE));
 
         // Keep reading instructions ONLY if the line starts with a TAB
-        while (match(TokenType.TAB)) {
-            body.add(parseInstruction());
+        while (checkIndentation(currentIndent)) {
+            for(int i=0; i<currentIndent; i++) advance();
+            body.add(parseInstruction(currentIndent));
 
             // After parsing the instruction, consume any newlines before checking for the next tab
             while (match(TokenType.NEWLINE));
@@ -169,7 +168,7 @@ public class Parser {
         return body;
     }
 
-    private Instruction parseIf() {
+    private Instruction parseIf(int currentIndent) {
         // 1. Grab the left side of the condition (e.g., 'score')
         Expression left = parseExpression();
 
@@ -188,9 +187,30 @@ public class Parser {
         consume(TokenType.THEN, "Expected 'then' after condition");
 
         // 6. Parse the indented body using our new helper!
-        List<Instruction> body = parseBlock();
+        List<Instruction> body = parseBlock(currentIndent + 1);
 
         return new IfInstruction(condition, body);
+    }
+
+    // --- ADDED: Nested Block Indentation Checker ---
+    private boolean checkIndentation(int expectedLevel) {
+        // Prevent OutOfBounds errors
+        if (current + expectedLevel >= tokens.size()) return false;
+
+        // Check that we have the exact number of expected TABs
+        for (int i = 0; i < expectedLevel; i++) {
+            if (tokens.get(current + i).getType() != TokenType.TAB) {
+                return false;
+            }
+        }
+
+        // The very next token must NOT be a TAB (otherwise it's too deep)
+        if (current + expectedLevel < tokens.size() &&
+                tokens.get(current + expectedLevel).getType() == TokenType.TAB) {
+            return false;
+        }
+
+        return true;
     }
 
     // --- NAVIGATION HELPERS ---
