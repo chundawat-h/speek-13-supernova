@@ -36,10 +36,21 @@ public class Tokenizer {
             char c = advance();
 
             switch (c) {
-  
-                case ' ':
+
 				case '\r':
                     break;
+
+                // Track 4 consecutive space for tab
+                case ' ':
+                    int spaceCount = 0;
+                    while (peek() == ' ') {
+                        advance();
+                        spaceCount++;
+                    }
+                    for(int i = 0; i < spaceCount / 4; i++)
+                        tokens.add(new Token(TokenType.TAB, "    ", line));
+                    break;
+
                 //  Track tab space for indentation
                 case '\t':
                     tokens.add(new Token(TokenType.TAB, "\\t", line));
