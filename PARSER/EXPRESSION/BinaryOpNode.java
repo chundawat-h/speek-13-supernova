@@ -20,19 +20,13 @@ public class BinaryOpNode implements Expression {
         double rightVal = (double) right.evaluate(env);
 
         // 2. Apply the operator to the two results [cite: 122]
-        switch (operator) {
-            case "+":
-                return leftVal + rightVal;
-            case "-":
-                return leftVal - rightVal;
-            case "*":
-                return leftVal * rightVal;
-            case "/":
-                return leftVal / rightVal;
-            case ">":
-                return leftVal > rightVal;
-            default:
-                throw new RuntimeException("Unknown operator: " + operator);
-        }
+        return switch (operator) {
+            case "+" -> leftVal + rightVal;
+            case "-" -> leftVal - rightVal;
+            case "*" -> leftVal * rightVal;
+            case "/" -> leftVal / rightVal;
+            case ">" -> leftVal > rightVal;
+            default -> throw new RuntimeException("Unknown operator: " + operator);
+        };
     }
 }
