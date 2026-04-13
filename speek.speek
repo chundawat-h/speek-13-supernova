@@ -1,9 +1,11 @@
 say "START"
-let x be 10
-let y be 20
+let x be 10.5
+let y be 20.5
+say x
+say y
 if y is greater than 10 then
     say "File reading works"
-    let z be x + y * 10
+    let z be x + y
     repeat 3 times
         say z
 say "ENDS"
